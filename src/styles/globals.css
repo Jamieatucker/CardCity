@@ -271,9 +271,6 @@ p { line-height: 1.5; }
 
 .controls { display: grid; gap: 10px; width: min(920px, 100%); margin-inline: auto; justify-items: center; }
 .chip-row, .action-row { justify-content: center; }
-.chip-row {
-  padding-top: 8px;
-}
 .chip, .btn, .pocket {
   min-height: 48px;
   border-radius: 999px;
