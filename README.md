@@ -1,5 +1,9 @@
 # Card City
 
+<p align="center">
+  <img src="public/icons/icon-192.png" alt="Card City logo" width="96" height="96" />
+</p>
+
 Offline Progressive Web App for local card tables: blackjack, Texas hold'em, American roulette, and Bonanza Rummy. One wallet. Saves stay in this browser (`localStorage`). No backend.
 
 GitHub Pages repo name: **CardCityApp**. The Vite `base` is `./` so the build works from that subdirectory.
