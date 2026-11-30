@@ -31,10 +31,18 @@ mustExist("manifest.json");
 mustExist("index.html");
 mustExist("icons/icon-192.svg");
 mustExist("icons/icon-512.svg");
+mustExist("icons/icon-180.png");
+mustExist("icons/icon-192.png");
+mustExist("icons/icon-512.png");
+mustExist("icons/icon-192-maskable.png");
+mustExist("icons/icon-512-maskable.png");
 
 const indexHtml = readFileSync(join(dist, "index.html"), "utf8");
 if (!indexHtml.includes('href="./manifest.json"')) {
   fail('index.html must link manifest with href="./manifest.json"');
+}
+if (!indexHtml.includes('rel="apple-touch-icon"') || !indexHtml.includes("icon-180.png")) {
+  fail("index.html must include apple-touch-icon pointing at icon-180.png");
 }
 if (!indexHtml.includes('register("./sw.js")') && !indexHtml.includes("register('./sw.js')")) {
   fail('index.html must register("./sw.js")');
@@ -53,6 +61,13 @@ if (relativeAssets.length < 1) {
 const manifest = JSON.parse(readFileSync(join(dist, "manifest.json"), "utf8"));
 if (manifest.start_url !== "./") fail(`manifest start_url must be "./" (got ${JSON.stringify(manifest.start_url)})`);
 if (manifest.scope !== "./") fail(`manifest scope must be "./" (got ${JSON.stringify(manifest.scope)})`);
+const icons = Array.isArray(manifest.icons) ? manifest.icons : [];
+const hasAny = icons.some((icon) => String(icon.purpose || "any").includes("any") && String(icon.src).includes("icon-512.png"));
+const hasMaskable = icons.some(
+  (icon) => String(icon.purpose || "").includes("maskable") && String(icon.src).includes("maskable.png"),
+);
+if (!hasAny) fail('manifest must list purpose "any" icons (icon-512.png)');
+if (!hasMaskable) fail('manifest must list purpose "maskable" icons with safe-zone padding (*-maskable.png)');
 
 const sw = readFileSync(join(dist, "sw.js"), "utf8");
 if (!sw.includes("precache") && !sw.includes("workbox") && !sw.includes("Precache")) {
@@ -69,4 +84,4 @@ console.log("PWA verify passed:");
 console.log(" - dist/sw.js");
 console.log(" - relative ./assets URLs");
 console.log(' - manifest start_url/scope "./"');
-console.log(" - icons present");
+console.log(" - apple-touch + any/maskable icons present");

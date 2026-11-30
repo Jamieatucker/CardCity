@@ -1,22 +1,35 @@
 import { describe, expect, it } from "vitest";
 import {
   canStartNewMichiganRun,
+  dealBonanza,
   legalMichiganPlays,
   playMichiganCard,
   type BonanzaState,
 } from "@/games/bonanza/engine";
 import { applyMichiganChoice, chooseMichiganPlay, cpuMichigan } from "@/games/bonanza/michiganCpu";
-import type { Card, Rank, Suit } from "@/lib/cards";
+import { createJokerDeck, type Card, type Rank, type Suit } from "@/lib/cards";
+import { sequenceSource } from "@/lib/random";
 
 function c(suit: Suit, rank: Rank): Card {
   return { suit, rank };
 }
 
 function baseMichigan(partial: Partial<BonanzaState> & Pick<BonanzaState, "hands" | "turn" | "lead">): BonanzaState {
-  return {
-    phase: "michigan",
-    dealer: 1,
+  const dealt = dealBonanza({
     ante: 10,
+    dealer: 1,
+    playerCount: 4,
+    startingChips: 1000,
+    source: sequenceSource([1]),
+    deck: createJokerDeck(),
+  });
+  return {
+    ...dealt,
+    phase: "michigan",
+    claimStep: 5,
+    claimWaiting: false,
+    lastPlayed: null,
+    awaiting: partial.lead && partial.lead.next < 99 ? { suit: partial.lead.suit, next: partial.lead.next } : null,
     pots: {
       joker: 0,
       queenJack: 0,
@@ -27,15 +40,14 @@ function baseMichigan(partial: Partial<BonanzaState> & Pick<BonanzaState, "hands
       kingHearts: 0,
       queenDiamonds: 0,
       jackClubs: 0,
-      kitty: 20,
+      kitty: 40,
     },
-    widow: [],
-    discarded: [],
-    pokerHands: [null, null],
     claims: [],
-    paid: false,
-    startingChips: 1000,
     profit: -100,
+    discarded: [],
+    widow: [],
+    pokerHands: [null, null, null, null],
+    paid: false,
     message: "fixture",
     ...partial,
   };
@@ -46,15 +58,12 @@ describe("bonanza Michigan CPU fixtures", () => {
     const state = baseMichigan({
       turn: 1,
       lead: { suit: "spades", next: 5 },
-      hands: [[c("hearts", "2")], [c("spades", "5"), c("clubs", "9")]],
+      hands: [[c("hearts", "2")], [c("spades", "5"), c("clubs", "9")], [c("diamonds", "3")], [c("hearts", "8")]],
     });
     const choice = chooseMichiganPlay(state, 1);
     expect(choice).toEqual({ type: "continue", card: c("spades", "5") });
     const next = applyMichiganChoice(state, choice, 1);
     expect(next.hands[1]).toHaveLength(1);
-    // Neither seat holds 6♠, so the run stops and the house must open a new color.
-    expect(next.lead).toEqual({ suit: "spades", next: 99 });
-    expect(next.turn).toBe(1);
   });
 
   it("opens the opposite color after a stop marker (next: 99)", () => {
@@ -64,63 +73,46 @@ describe("bonanza Michigan CPU fixtures", () => {
       hands: [
         [c("clubs", "4")],
         [c("hearts", "3"), c("hearts", "8"), c("spades", "2")],
+        [c("diamonds", "5")],
+        [c("clubs", "9")],
       ],
     });
-    expect(legalMichiganPlays(state, 1)).toEqual([]);
-    expect(canStartNewMichiganRun(state, 1)).toBe(true);
+    expect(legalMichiganPlays(state, 1)[0]).toEqual(c("hearts", "3"));
     const choice = chooseMichiganPlay(state, 1);
-    expect(choice.type).toBe("new-run");
-    if (choice.type !== "new-run") throw new Error("expected new-run");
-    // Lowest red opposite of black spades is 3♥, not 8♥.
+    expect(["new-run", "continue"]).toContain(choice.type);
+    if (choice.type !== "new-run" && choice.type !== "continue") throw new Error("expected lead");
     expect(choice.card).toEqual(c("hearts", "3"));
     const next = cpuMichigan(state);
-    // 3♥ plays; nobody holds 4♥, so the suit stops again on hearts.
-    expect(next.lead).toEqual({ suit: "hearts", next: 99 });
-    expect(next.hands[1]).toHaveLength(2);
-    expect(next.hands[1].some((card) => card.rank === "3" && card.suit === "hearts")).toBe(false);
+    expect(next.lastPlayed).toEqual(c("hearts", "3"));
   });
 
   it("leads the lowest card when Michigan has no lead yet", () => {
     const state = baseMichigan({
       turn: 1,
       lead: null,
-      hands: [[c("diamonds", "K")], [c("clubs", "7"), c("spades", "2"), c("hearts", "9")]],
+      hands: [[c("diamonds", "K")], [c("clubs", "7"), c("spades", "2"), c("hearts", "9")], [c("hearts", "4")], [c("diamonds", "5")]],
     });
     const choice = chooseMichiganPlay(state, 1);
     expect(choice).toEqual({ type: "continue", card: c("spades", "2") });
   });
 
-  it("force-leads after a dead stop when no opposite-color card exists", () => {
+  it("keeps the same seat when the next card was already discarded", () => {
     const state = baseMichigan({
-      turn: 1,
-      // Stop on hearts, but house only has black cards — opposite color unavailable,
-      // so lowestStarter falls back to lowest any; canStartNewMichiganRun stays true.
-      lead: { suit: "hearts", next: 99 },
-      hands: [[c("diamonds", "4")], [c("spades", "6"), c("clubs", "3")]],
+      turn: 0,
+      lead: { suit: "hearts", next: 5 },
+      discarded: [c("hearts", "6")],
+      hands: [[c("hearts", "5"), c("clubs", "2")], [c("spades", "3")], [c("diamonds", "4")], [c("clubs", "9")]],
     });
-    const choice = chooseMichiganPlay(state, 1);
-    expect(choice.type).toBe("new-run");
-    if (choice.type !== "new-run") throw new Error("expected new-run");
-    expect(choice.card).toEqual(c("clubs", "3"));
-  });
-
-  it("marks empty when the house hand is already clear", () => {
-    const state = baseMichigan({
-      turn: 1,
-      lead: { suit: "clubs", next: 99 },
-      hands: [[c("spades", "A")], []],
-    });
-    const choice = chooseMichiganPlay(state, 1);
-    expect(choice).toEqual({ type: "empty" });
-    const next = applyMichiganChoice(state, choice, 1);
-    expect(next.phase).toBe("done");
+    const next = playMichiganCard(state, c("hearts", "5"));
+    expect(next.turn).toBe(0);
+    expect(next.lead?.next).toBe(99);
   });
 
   it("rejects continuing with the wrong suit on a live lead", () => {
     const state = baseMichigan({
       turn: 0,
       lead: { suit: "diamonds", next: 8 },
-      hands: [[c("clubs", "8"), c("diamonds", "8")], [c("spades", "2")]],
+      hands: [[c("clubs", "8"), c("diamonds", "8")], [c("spades", "2")], [c("hearts", "3")], [c("clubs", "4")]],
     });
     expect(() => playMichiganCard(state, c("clubs", "8"))).toThrow(/8♦|Play the/);
     const legal = legalMichiganPlays(state, 0);

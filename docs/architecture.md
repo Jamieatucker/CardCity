@@ -60,7 +60,9 @@ flowchart TD
 | Poker table | `src/games/poker/engine.ts` | Blinds, betting, showdown |
 | Poker CPU | `src/games/poker/cpu.ts` | One decision at a time for the house |
 | Roulette | `src/games/roulette/engine.ts` | Bets, odds, spin, payout |
-| Bonanza | `src/games/bonanza/engine.ts` | Board antes, widow, claims, poker, Michigan |
+| Bonanza | `src/games/bonanza/engine.ts` | 4–6 seat deal, paced Call/Snooze claims, Michigan HUD rules, vault normalize |
+| Bonanza CPU | `src/games/bonanza/michiganCpu.ts` | House widow/claims/Michigan decisions |
+| Bonanza HUD | `src/components/bonanza/*` | `ClaimBanner`, `MichiganHud` presentational pieces |
 | Wheel order | `data/wheel.ts` | Visual American wheel. Not the probability list |
 | Session | `src/games/session.ts` | Moves chips and appends history |
 | Vault | `src/lib/vault.ts` | Versioned JSON in `localStorage` |
@@ -71,7 +73,7 @@ flowchart TD
 ## Workflow
 
 1. The player opens a table. If another hand is unpaid, the session refuses the new deal.
-2. Card games build one shuffled shoe and deal both seats from it. Roulette draws one pocket index from 38. Bonanza deals a 53-card pack plus widow, then resolves claim pots before Michigan.
+2. Card games build one shuffled shoe and deal both seats from it. Roulette draws one pocket index from 38. Bonanza deals a 53-card pack across 4–6 seats plus widow, paces claim pots (Call/Snooze), then Michigan.
 3. The screen applies the returned vault in one step, so a strict-mode double render cannot charge the wallet twice.
 4. On a finished hand the session stores the result, profit, and a short detail string.
 5. Stats read that history. D3 draws from the summary. It does not own the numbers.

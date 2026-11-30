@@ -2,26 +2,29 @@
 
 ## Focus
 
-Card City is a Vite + React offline-first PWA for GitHub Pages (`CardCityApp`, `base: './'`). Local preview verified online and offline. Vault now mirrors to IndexedDB. CI verifies `sw.js` and relative asset URLs.
+Card City Vite + React offline-first PWA for GitHub Pages (`CardCityApp`, `base: './'`). S1–S3: Bonanza mid-claim resume, maskable icons with safe padding, ClaimBanner/MichiganHud extraction.
 
 ## Decisions in force
 
 - Vite + `vite-plugin-pwa` (Workbox `sw.js`) with relative `base: './'`.
 - Manifest `start_url` / `scope` are `./`. HashRouter for subdirectory routes.
+- PNG icons: apple-touch 180, purpose `any` 192/512, purpose `maskable` padded 192/512; SVG kept as source art.
 - Persist vault to localStorage and mirror to IndexedDB; load falls back to IndexedDB if localStorage is empty.
-- Bonanza Michigan house logic lives in `src/games/bonanza/michiganCpu.ts` with scripted fixtures.
-- `npm run build` ends with `npm run verify:pwa`. GitHub Actions runs the same checks.
+- Bonanza: selectable 4–6 players; claim phase waits on user Call/Snooze; Michigan shows last played + next card; dead next keeps the same seat; `normalizeBonanzaState` on deserialize.
+- Poker custom raise-to ≥ current street bet + $10 (and table min-raise).
+- Compact CSS (`game-compact`) especially for Roulette and Bonanza to reduce scroll.
+- Brand: `brand-mark` image left of stacked `Card City` / `Miami after dark` (no overlap).
+- `npm run build` ends with `npm run verify:pwa`. GitHub Actions deploys `dist/` to orphan `gh-pages`.
 
 ## Recent changes
 
-- Verified production preview: SW activated, 18+ precache entries, relative assets, Bonanza + Blackjack routes.
-- Verified offline: `navigator.onLine === false`, cached fetches 200, deal blackjack while offline.
-- S1 IndexedDB vault backup; S2 `scripts/verify-pwa.mjs` + CI; S3 Michigan CPU module + fixtures.
-- Fixed Michigan `startNewMichiganRun` to use the active seat; opposite-color lead picks the true lowest card.
+- S1: vault normalize restores `bonanzaPlayers` / `claimStep` / `claimWaiting` after refresh.
+- S2: separate maskable PNGs with ~80% safe zone; verify-pwa asserts them.
+- S3: `ClaimBanner` + `MichiganHud` components.
 
 ## Next steps
 
-- Optional PNG icons for older install prompts.
+- Optional stronger poker CPU / difficulty.
 - Notarize the Mac app if shared beyond this machine.
 
 ## Local server note

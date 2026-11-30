@@ -1,6 +1,7 @@
 import type { RandomSource } from "@/lib/random";
-import type { Card, StandardCard } from "@/lib/cards";
+import type { StandardCard } from "@/lib/cards";
 import {
+  advanceClaimIfReady,
   canStartNewMichiganRun,
   cpuWidow,
   finishIfEmpty,
@@ -19,14 +20,13 @@ export type MichiganCpuChoice =
   | { type: "empty" }
   | { type: "noop" };
 
-/** Pure decision for the house seat in Michigan. Fixtures assert this without mutating pots. */
-export function chooseMichiganPlay(state: BonanzaState, seat: 0 | 1 = 1): MichiganCpuChoice {
+export function chooseMichiganPlay(state: BonanzaState, seat: number): MichiganCpuChoice {
   if (state.phase !== "michigan" || state.turn !== seat) return { type: "noop" };
 
   const continues = legalMichiganPlays(state, seat);
   if (continues.length > 0) return { type: "continue", card: continues[0] };
 
-  if (canStartNewMichiganRun(state, seat)) {
+  if (canStartNewMichiganRun(state, seat) || (state.lead && state.lead.next >= 99)) {
     const starter = lowestStarter(state, seat);
     if (!starter) return { type: "noop" };
     return { type: "new-run", card: starter };
@@ -37,7 +37,7 @@ export function chooseMichiganPlay(state: BonanzaState, seat: 0 | 1 = 1): Michig
   return { type: "force-lead", card: starter };
 }
 
-export function applyMichiganChoice(state: BonanzaState, choice: MichiganCpuChoice, seat: 0 | 1 = 1): BonanzaState {
+export function applyMichiganChoice(state: BonanzaState, choice: MichiganCpuChoice, seat: number): BonanzaState {
   switch (choice.type) {
     case "noop":
       return state;
@@ -52,18 +52,40 @@ export function applyMichiganChoice(state: BonanzaState, choice: MichiganCpuChoi
   }
 }
 
-/** One house Michigan action using the greedy continue / opposite-color lead policy. */
 export function cpuMichigan(state: BonanzaState): BonanzaState {
-  return applyMichiganChoice(state, chooseMichiganPlay(state, 1), 1);
+  if (state.phase !== "michigan" || state.turn === null || state.turn === 0) return state;
+  return applyMichiganChoice(state, chooseMichiganPlay(state, state.turn), state.turn);
 }
 
+/**
+ * Advance house actions: widow (if CPU deals), claim pots that are not waiting on the user,
+ * and Michigan turns for every CPU seat until the user must act or the hand ends.
+ */
 export function advanceCpu(state: BonanzaState, source: RandomSource): BonanzaState {
   let next = state;
-  if (next.phase === "widow" && next.dealer === 1) next = cpuWidow(next, source);
-  while (next.phase === "michigan" && next.turn === 1 && !next.paid) {
+  if (next.phase === "widow" && next.dealer !== 0) next = cpuWidow(next, source);
+
+  let guard = 0;
+  while (next.phase === "claims" && !next.claimWaiting && !next.paid && guard < 20) {
+    guard += 1;
+    const before = next.claimStep;
+    next = advanceClaimIfReady(next);
+    if (next.claimStep === before && next.phase === "claims" && !next.claimWaiting) break;
+  }
+
+  guard = 0;
+  while (next.phase === "michigan" && next.turn !== null && next.turn !== 0 && !next.paid && guard < 400) {
+    guard += 1;
+    const beforeTurn = next.turn;
+    const beforeLen = next.hands[beforeTurn].length;
     next = cpuMichigan(next);
+    if (next.turn === beforeTurn && next.hands[beforeTurn]?.length === beforeLen && next.phase === "michigan") {
+      // Stuck — force a stop lead if possible.
+      const choice = chooseMichiganPlay(next, beforeTurn);
+      if (choice.type === "noop") break;
+      next = applyMichiganChoice(next, choice, beforeTurn);
+      if (next.turn === beforeTurn && next.hands[beforeTurn]?.length === beforeLen) break;
+    }
   }
   return next;
 }
-
-export type { Card };

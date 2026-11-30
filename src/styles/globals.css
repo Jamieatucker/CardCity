@@ -22,7 +22,7 @@ body {
   background: var(--night);
 }
 
-h1, h2, .brand span, .poster span, .stat-callout {
+h1, h2, .brand-title, .poster span, .stat-callout {
   font-family: var(--font-display), "Arial Narrow", sans-serif;
   letter-spacing: 0.04em;
   font-weight: 400;
@@ -94,9 +94,42 @@ p { line-height: 1.5; }
   border: 1px solid rgba(255, 246, 234, 0.14);
 }
 
-.brand { color: inherit; text-decoration: none; display: grid; }
-.brand span { font-size: 2rem; line-height: 0.9; }
-.brand small { color: var(--gold); letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.72rem; }
+.brand {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  flex: 0 0 auto;
+  display: block;
+}
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+}
+.brand-title {
+  font-size: 1.65rem;
+  line-height: 1.05;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.brand-tag {
+  color: var(--gold);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
 
 .nav { display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding-bottom: 4px; }
 .nav a {
@@ -433,4 +466,88 @@ th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 
 
 @media (max-width: 719px) {
   .bonanza-board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.game-compact .game-head-compact {
+  margin-bottom: 6px;
+  gap: 6px;
+}
+.game-compact .game-head-compact h1 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  line-height: 1;
+}
+.compact-copy {
+  margin: 0;
+  font-size: 0.92rem;
+  max-width: 48ch;
+}
+.game-compact .felt {
+  margin: 6px auto;
+  padding: 10px;
+  gap: 8px;
+}
+.game-compact .playing-card {
+  width: 48px;
+  height: 68px;
+}
+.game-compact .controls-compact { gap: 8px; margin-top: 8px; }
+.game-compact .fineprint { margin-top: 10px; }
+.seat-compact h2 { font-size: 1.15rem; margin-bottom: 4px; }
+.bonanza-felt { width: min(960px, 100%); }
+.bonanza-board { gap: 6px; }
+.bonanza-pot { padding: 6px 4px; border-radius: 10px; }
+.bonanza-pot.pot-active {
+  outline: 2px solid var(--gold);
+  box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.35);
+}
+.claim-banner, .michigan-hud {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  justify-content: center;
+  align-items: center;
+  width: min(920px, 100%);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(10, 4, 18, 0.72);
+  border: 1px solid rgba(94, 246, 248, 0.35);
+}
+.claim-banner { flex-direction: column; gap: 2px; }
+.michigan-hud > div { display: grid; justify-items: center; gap: 2px; min-width: 72px; }
+.hud-label { color: var(--muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; }
+.bonanza-seats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+  width: min(960px, 100%);
+}
+.raise-custom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.raise-custom input {
+  width: 7rem;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 246, 234, 0.35);
+  background: rgba(10, 4, 18, 0.7);
+  color: var(--ink);
+  padding: 0 10px;
+}
+.shell { padding-bottom: 16px; }
+.game-compact .rules { display: none; }
+
+/* Roulette denser board */
+.game-compact .roulette-layout { gap: 10px; }
+.game-compact .wheel-svg { width: min(280px, 70vw); }
+.game-compact .pocket { min-height: 40px; padding: 0 8px; }
+
+@media (max-width: 719px) {
+  .brand-title { font-size: 1.35rem; }
+  .brand-mark { width: 30px; height: 30px; }
+  .bonanza-seats { grid-template-columns: 1fr 1fr; }
+  .game-compact .playing-card { width: 42px; height: 60px; }
 }

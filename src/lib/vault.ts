@@ -1,6 +1,6 @@
 import { HISTORY_LIMIT, LEGACY_STORAGE_KEY, STARTING_CHIPS, STORAGE_KEY } from "@config/table";
 import type { BlackjackState } from "@/games/blackjack/engine";
-import type { BonanzaState } from "@/games/bonanza/engine";
+import { isPlayerCount, normalizeBonanzaState, type BonanzaState } from "@/games/bonanza/engine";
 import type { Seat, PokerState } from "@/games/poker/engine";
 import type { HistoryEntry } from "@/lib/stats";
 import { browserVaultIdb, vaultIdbKey, type VaultIdb } from "@/lib/vaultIdb";
@@ -12,7 +12,9 @@ export interface Vault {
   /** Button seat for the next poker hand. 0 is the user. */
   button: Seat;
   /** Dealer seat for the next Bonanza deal. 0 is the user. */
-  bonanzaDealer: Seat;
+  bonanzaDealer: number;
+  /** Preferred Bonanza table size (4–6). */
+  bonanzaPlayers: 4 | 5 | 6;
   blackjack: BlackjackState | null;
   poker: PokerState | null;
   bonanza: BonanzaState | null;
@@ -26,6 +28,7 @@ export function emptyVault(): Vault {
     history: [],
     button: 0,
     bonanzaDealer: 0,
+    bonanzaPlayers: 4,
     blackjack: null,
     poker: null,
     bonanza: null,
@@ -49,15 +52,22 @@ export function deserializeVault(raw: string | null): Vault {
     if (!parsed || parsed.version !== 1 || typeof parsed.chips !== "number" || !Number.isFinite(parsed.chips)) {
       return emptyVault();
     }
+    const bonanza = normalizeBonanzaState(parsed.bonanza);
+    const preferredPlayers = isPlayerCount(parsed.bonanzaPlayers) ? parsed.bonanzaPlayers : 4;
+    /** Live hand wins: resume the same seat count after a refresh mid-claims. */
+    const bonanzaPlayers =
+      bonanza && !bonanza.paid && isPlayerCount(bonanza.playerCount) ? bonanza.playerCount : preferredPlayers;
+
     return {
       version: 1,
       chips: Math.max(0, Math.floor(parsed.chips)),
       history: Array.isArray(parsed.history) ? parsed.history.slice(-HISTORY_LIMIT) : [],
       button: isSeat(parsed.button) ? parsed.button : 0,
-      bonanzaDealer: isSeat(parsed.bonanzaDealer) ? parsed.bonanzaDealer : 0,
+      bonanzaDealer: typeof parsed.bonanzaDealer === "number" ? Math.max(0, Math.floor(parsed.bonanzaDealer)) : 0,
+      bonanzaPlayers,
       blackjack: parsed.blackjack ?? null,
       poker: parsed.poker ?? null,
-      bonanza: parsed.bonanza ?? null,
+      bonanza,
       notice: null,
     };
   } catch {

@@ -34,8 +34,11 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
         </a>
         <header className="topbar">
           <Link to="/" className="brand">
-            <span>Card City</span>
-            <small>Miami after dark</small>
+            <img className="brand-mark" src="./icons/icon-192.png" width={36} height={36} alt="" />
+            <span className="brand-copy">
+              <span className="brand-title">Card City</span>
+              <small className="brand-tag">Miami after dark</small>
+            </span>
           </Link>
           <nav className="nav" aria-label="Games">
             {LINKS.map((link) => (
@@ -61,8 +64,7 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
         ) : null}
         <main id="table">{children}</main>
         <footer className="fineprint">
-          Local play only. Chips are not money. One shuffled shoe deals both seats. Every roulette pocket is 1 in 38.
-          Saves stay in this browser.
+          Local play only. Chips are not money. Saves stay on this device.
         </footer>
       </div>
     </>

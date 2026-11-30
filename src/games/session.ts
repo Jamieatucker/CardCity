@@ -28,12 +28,15 @@ import {
 } from "@/games/roulette/engine";
 import {
   bonanzaDetail,
+  callClaim,
   dealBonanza,
   keepHand,
   playMichiganCard,
+  snoozeClaim,
   startNewMichiganRun,
   takeWidow,
   type BonanzaState,
+  type PlayerCount,
 } from "@/games/bonanza/engine";
 import { advanceCpu } from "@/games/bonanza/michiganCpu";
 import type { RandomSource } from "@/lib/random";
@@ -213,7 +216,7 @@ function settleBonanza(vault: Vault, state: BonanzaState): Vault {
       ...base,
       chips,
       bonanza: paid,
-      bonanzaDealer: state.dealer === 0 ? 1 : 0,
+      bonanzaDealer: (state.dealer + 1) % state.playerCount,
     },
     entry(vault, {
       game: "bonanza",
@@ -228,18 +231,27 @@ function withBonanzaCpu(vault: Vault, state: BonanzaState, source: RandomSource)
   return settleBonanza(vault, advanceCpu(state, source));
 }
 
-export function startBonanza(vault: Vault, source: RandomSource, deck?: Card[]): Vault {
+export function setBonanzaPlayers(vault: Vault, count: PlayerCount): Vault {
+  if (vault.bonanza && !vault.bonanza.paid) {
+    return { ...vault, notice: "Finish the Bonanza hand before changing the table size." };
+  }
+  return { ...vault, bonanzaPlayers: count, notice: null };
+}
+
+export function startBonanza(vault: Vault, source: RandomSource, deck?: Card[], playerCount?: PlayerCount): Vault {
   const busy = activeTable(vault);
   if (busy) return { ...vault, notice: `Finish the ${busy} hand first.` };
   try {
+    const count = playerCount ?? vault.bonanzaPlayers;
     const state = dealBonanza({
       ante: BONANZA_ANTE,
-      dealer: vault.bonanzaDealer,
+      dealer: vault.bonanzaDealer % count,
+      playerCount: count,
       startingChips: vault.chips,
       source,
       deck,
     });
-    return withBonanzaCpu(vault, state, source);
+    return withBonanzaCpu({ ...vault, bonanzaPlayers: count }, state, source);
   } catch (error) {
     return { ...vault, notice: error instanceof Error ? error.message : "Could not deal Bonanza." };
   }
@@ -280,6 +292,37 @@ export function bonanzaPlayCard(vault: Vault, card: Card, source: RandomSource):
   } catch (error) {
     return { ...vault, notice: error instanceof Error ? error.message : "Illegal Michigan play." };
   }
+}
+
+export function bonanzaCallClaim(vault: Vault, source: RandomSource): Vault {
+  const current = vault.bonanza;
+  if (!current || current.paid || current.phase !== "claims" || !current.claimWaiting) {
+    return { ...vault, notice: "No pot is waiting to be called." };
+  }
+  try {
+    return withBonanzaCpu(vault, callClaim(current), source);
+  } catch (error) {
+    return { ...vault, notice: error instanceof Error ? error.message : "Could not call that pot." };
+  }
+}
+
+export function bonanzaSnoozeClaim(vault: Vault, source: RandomSource): Vault {
+  const current = vault.bonanza;
+  if (!current || current.paid || current.phase !== "claims" || !current.claimWaiting) {
+    return { ...vault, notice: "No pot is waiting to snooze." };
+  }
+  try {
+    return withBonanzaCpu(vault, snoozeClaim(current), source);
+  } catch (error) {
+    return { ...vault, notice: error instanceof Error ? error.message : "Could not snooze that pot." };
+  }
+}
+
+/** Tick claim pots that do not need a user decision (keeps the board paced in the UI). */
+export function bonanzaTickClaims(vault: Vault, source: RandomSource): Vault {
+  const current = vault.bonanza;
+  if (!current || current.paid || current.phase !== "claims" || current.claimWaiting) return vault;
+  return withBonanzaCpu(vault, current, source);
 }
 
 export function clearBonanza(vault: Vault): Vault {

@@ -22,7 +22,7 @@ A casual player wants familiar games, fair dealing, a record of the night, and a
 - Poker is heads-up against one CPU, not a multiplayer table.
 - Roulette is American: 0, 00, and 1–36.
 - Blackjack uses one 52-card deck. The dealer stands on soft 17. Blackjack pays 3 to 2. Insurance and surrender are not offered.
-- Bonanza is heads-up against the house with a 53-card pack (joker included), ten board pots, widow choice, claim/poker resolution, then Michigan play.
+- Bonanza is 4–6 players (user + CPUs) with a 53-card pack (joker included), ten board pots, widow choice, paced Call/Snooze claim pots, then Michigan with last-played / next-card HUD.
 - The starting wallet is $1,000. A rebuy back to $1,000 is available when no hand is in progress and the stack is short.
 - Win percentage counts pushes in the denominator: wins / hands played.
 - "Mostly had" means the most frequent recorded detail. Ties break alphabetically.
@@ -33,11 +33,13 @@ A casual player wants familiar games, fair dealing, a record of the night, and a
 1. The player can deal blackjack, choose hit, stand, double, or split when the rules allow, and see the settled hand.
 2. The player can play heads-up hold'em through the blinds, flop, turn, and river, or end the hand by folding.
 3. The player can place straight, color, parity, high/low, dozen, and column bets, then spin.
-4. The player can play Bonanza: ante the board, resolve the widow, collect claim/poker pots, and play Michigan to the kitty.
-5. The wallet updates only from settled results and survives a refresh via `localStorage`.
-6. The stats page shows a win-rate donut, wins versus losses by game, and a bar chart of common outcomes.
-7. Layouts stay usable from a phone width upward. Buttons are at least 44px tall.
-8. After a production build, a service worker caches app assets so the UI loads offline.
+4. The player can play Bonanza: choose 4–6 seats, ante the board, resolve the widow, Call or Snooze each claim pot, and play Michigan to the kitty with clear last/next card feedback.
+5. Hold'em allows a custom raise-to amount at least $10 over the current street bet (and not below the table min-raise).
+6. The wallet updates only from settled results and survives a refresh via `localStorage`.
+7. The stats page shows a win-rate donut, wins versus losses by game, and a bar chart of common outcomes.
+8. Layouts stay usable from a phone width upward without forced game scroll when possible (especially Roulette and Bonanza). Buttons are at least 44px tall. Brand mark sits left of the Card City title without overlapping the tagline.
+9. After a production build, PNG apple-touch / any / maskable (safe-zone) icons and a service worker cache assets so Add to Home Screen and offline play work on iPhone.
+10. A Bonanza hand in progress (including mid-claims) survives a refresh with the same seat count and claim step.
 
 ## Non-functional requirements
 

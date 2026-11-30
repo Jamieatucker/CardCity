@@ -1,10 +1,10 @@
-
+import { useEffect, useState } from "react";
 import { useVault } from "@/components/VaultProvider";
 import { CardRow, PlayingCard } from "@/components/PlayingCard";
 import { RoundResult } from "@/components/RoundResult";
 import { isFreshest, latestEntry } from "@/lib/outcome";
 import { actPoker, clearPoker, startPoker } from "@/games/session";
-import { actorToMove, raisePresets, streetTarget, type PokerAction } from "@/games/poker/engine";
+import { actorToMove, minRaiseTo, raisePresets, streetTarget, type PokerAction } from "@/games/poker/engine";
 import { cryptoSource } from "@/lib/random";
 import { formatChips } from "@utils/format";
 
@@ -16,6 +16,16 @@ export function PokerTable() {
   const user = state?.players[0];
   const cpu = state?.players[1];
   const owed = state && user ? streetTarget(state) - user.committed : 0;
+  const target = state ? streetTarget(state) : 0;
+  const tableMin = state && userTurn ? minRaiseTo(state, 0) : null;
+  /** Custom raise must clear the current bet by at least $10, and still meet the table minimum. */
+  const minCustom = Math.max(target + 10, tableMin ?? target + 10);
+  const maxCustom = user ? user.committed + user.stack : 0;
+  const [customRaise, setCustomRaise] = useState(minCustom);
+
+  useEffect(() => {
+    setCustomRaise(minCustom);
+  }, [minCustom, state?.street, state?.pot]);
   const presets = state && userTurn ? raisePresets(state, 0) : { half: null, pot: null, allIn: null };
   const revealCpu = Boolean(state && state.street === "complete" && !state.players[1].folded && state.community.length === 5);
   const settled = state?.paid ? latestEntry(vault.history, "poker") : null;
@@ -35,18 +45,20 @@ export function PokerTable() {
     return list.findIndex((candidate) => candidate[1] === amount) === index;
   });
 
+  const customLegal = userTurn && Number.isInteger(customRaise) && customRaise >= minCustom && customRaise <= maxCustom;
+
   return (
-    <section className="game">
-      <header className="game-head">
+    <section className="game game-compact">
+      <header className="game-head game-head-compact">
         <div>
           <p className="eyebrow">Table two</p>
           <h1>Texas Hold&apos;em</h1>
         </div>
-        <p>Heads-up no-limit. The button posts 10 and acts first before the flop. After that, the big blind acts first.</p>
+        <p className="compact-copy">Heads-up. Blinds 10/20. Raise at least $10 over the current bet.</p>
       </header>
       <div className="felt poker-felt">
         {settled ? <RoundResult entry={settled} balance={isFreshest(vault.history, settled) ? vault.chips : undefined} /> : null}
-        <div className="seat">
+        <div className="seat seat-compact">
           <h2>
             House {cpu ? `· ${formatChips(cpu.stack)}` : ""} {state?.button === 1 ? "· button" : ""}
           </h2>
@@ -58,9 +70,7 @@ export function PokerTable() {
           {revealCpu && state?.hands[1] ? <p className="hand-label">{state.hands[1].label}</p> : null}
         </div>
         <div className="board">
-          <p>
-            {state ? `${state.street} · pot ${formatChips(state.pot)}` : "Waiting for a deal"}
-          </p>
+          <p>{state ? `${state.street} · pot ${formatChips(state.pot)}` : "Waiting for a deal"}</p>
           <CardRow>
             {(state?.community ?? []).map((card, index) => (
               <PlayingCard key={`${card.rank}${card.suit}${index}`} card={card} />
@@ -73,7 +83,7 @@ export function PokerTable() {
         <p className="table-message" role="status" key={state?.message ?? "ready"}>
           {state?.message ?? "Deal to post the blinds."}
         </p>
-        <div className="seat active-hand">
+        <div className="seat seat-compact active-hand">
           <h2>
             You {user ? `· ${formatChips(user.stack)}` : ""} {state?.button === 0 ? "· button" : ""}
           </h2>
@@ -85,7 +95,7 @@ export function PokerTable() {
           {state?.hands[0] && state.street === "complete" ? <p className="hand-label">{state.hands[0].label}</p> : null}
         </div>
       </div>
-      <div className="controls">
+      <div className="controls controls-compact">
         <div className="action-row">
           {!state || state.paid ? (
             <button
@@ -93,7 +103,7 @@ export function PokerTable() {
               className="btn btn-primary"
               disabled={!hydrated || vault.chips < 10}
               onClick={() => {
-                const next = startPoker(vault, cryptoSource());
+                const next = startPoker(clearPoker(vault), cryptoSource());
                 update(() => next);
               }}
             >
@@ -117,21 +127,32 @@ export function PokerTable() {
               ))}
             </>
           ) : null}
-          {state?.paid ? (
-            <button type="button" className="btn btn-ghost" onClick={() => update(clearPoker)}>
-              Leave table
-            </button>
-          ) : null}
         </div>
+        {userTurn && maxCustom > target ? (
+          <div className="raise-custom" role="group" aria-label="Custom raise">
+            <label htmlFor="custom-raise">
+              Raise to (min {formatChips(minCustom)})
+            </label>
+            <input
+              id="custom-raise"
+              type="number"
+              min={minCustom}
+              max={maxCustom}
+              step={10}
+              value={customRaise}
+              onChange={(event) => setCustomRaise(Number(event.target.value))}
+            />
+            <button
+              type="button"
+              className="btn btn-cyan"
+              disabled={!customLegal}
+              onClick={() => send({ type: "raiseTo", amount: customRaise })}
+            >
+              Raise to {formatChips(customRaise)}
+            </button>
+          </div>
+        ) : null}
       </div>
-      <details className="rules">
-        <summary>House rules</summary>
-        <p>
-          Both players get two cards from one shuffled deck. The best five-card hand using the hole cards and the board
-          wins. A tie splits the pot, and the extra chip goes to the big blind. The CPU plays a simple hand-strength
-          strategy with a little random jitter. It is not a solver.
-        </p>
-      </details>
     </section>
   );
 }

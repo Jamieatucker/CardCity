@@ -19,17 +19,17 @@ export function BlackjackTable() {
   const actions = state ? legalActions(state, vault.chips) : [];
 
   return (
-    <section className="game">
-      <header className="game-head">
+    <section className="game game-compact">
+      <header className="game-head game-head-compact">
         <div>
           <p className="eyebrow">Table one</p>
           <h1>Blackjack</h1>
         </div>
-        <p>Dealer stands on soft 17. A two-card 21 pays 3 to 2. Split aces take one card each.</p>
+        <p className="compact-copy">Dealer stands on soft 17. Blackjack pays 3:2. Split aces get one card each.</p>
       </header>
       <div className="felt">
         {settled ? <RoundResult entry={settled} balance={isFreshest(vault.history, settled) ? vault.chips : undefined} /> : null}
-        <div className="seat">
+        <div className="seat seat-compact">
           <h2>Dealer {state && state.phase === "done" ? `· ${totalLabel(state.dealer)}` : ""}</h2>
           <CardRow>
             {state ? (
@@ -49,7 +49,7 @@ export function BlackjackTable() {
           {state?.message ?? "Pick a bet and deal."}
         </p>
         {state?.hands.map((hand, index) => (
-          <div key={index} className={`seat ${state.active === index ? "active-hand" : ""}`}>
+          <div key={index} className={`seat seat-compact ${state.active === index ? "active-hand" : ""}`}>
             <h2>
               You {state.hands.length > 1 ? `· hand ${index + 1}` : ""} · {totalLabel(hand.cards)} · {formatChips(hand.bet)}
             </h2>
@@ -61,7 +61,7 @@ export function BlackjackTable() {
           </div>
         ))}
       </div>
-      <div className="controls">
+      <div className="controls controls-compact">
         <div className="chip-row" role="group" aria-label="Bet size">
           {BLACKJACK_DENOMS.map((amount) => (
             <button

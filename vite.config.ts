@@ -17,7 +17,16 @@ export default defineConfig({
       injectRegister: false,
       strategies: "generateSW",
       manifest: false,
-      includeAssets: ["icons/icon-192.svg", "icons/icon-512.svg", "manifest.json"],
+      includeAssets: [
+        "icons/icon-180.png",
+        "icons/icon-192.png",
+        "icons/icon-512.png",
+        "icons/icon-192-maskable.png",
+        "icons/icon-512-maskable.png",
+        "icons/icon-192.svg",
+        "icons/icon-512.svg",
+        "manifest.json",
+      ],
       workbox: {
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2,json}"],
         navigateFallback: "index.html",

@@ -67,13 +67,13 @@ export function RouletteTable() {
   };
 
   return (
-    <section className="game">
-      <header className="game-head">
+    <section className="game game-compact">
+      <header className="game-head game-head-compact">
         <div>
           <p className="eyebrow">Table three</p>
           <h1>American Roulette</h1>
         </div>
-        <p>0 and 00 are on the wheel. A straight pays 35 to 1. Dozens and columns pay 2 to 1. Even-money bets lose on green.</p>
+        <p className="compact-copy">0 / 00 · straight 35:1 · dozens/columns 2:1 · even money loses on green.</p>
       </header>
       <div className="roulette-layout">
         <div className="wheel-wrap">

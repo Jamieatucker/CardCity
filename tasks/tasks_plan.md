@@ -11,16 +11,22 @@ Offline-first PWA on Vite. Blackjack, heads-up hold'em, American roulette, and B
 - [x] Blackjack: hit, stand, double, split, dealer peek, soft 17, 3:2
 - [x] Hold'em: blinds, streets, showdown, odd chip, CPU decisions
 - [x] Roulette: straight, outside bets, dozens, columns
-- [x] Bonanza: board ante, widow, claims, poker pot, Michigan, kitty
+- [x] Bonanza: 4–6 players, board ante, widow, paced Call/Snooze claims, poker pot, Michigan HUD, kitty
 - [x] Wallet, history, rebuy, and refresh resume via `localStorage`
 - [x] D3 win rate, win/loss bars, and most-common bars (includes Bonanza)
-- [x] Vite PWA with `base: './'`, relative manifest, `sw.js` precache
+- [x] Vite PWA with `base: './'`, relative manifest, PNG icons, `sw.js` precache
 - [x] Static export suitable for GitHub Pages subdirectory (CardCityApp)
 - [x] Electron can serve `dist/`
-- [x] Unit tests in `tests/` (41 passing)
+- [x] Unit tests in `tests/` (43 passing)
 - [x] IndexedDB vault mirror + localStorage quota fallback
 - [x] `verify:pwa` script and GitHub Actions CI
 - [x] Bonanza Michigan CPU module with stop/lead fixtures
+- [x] Poker custom raise (≥ $10 over current bet)
+- [x] Compact table layouts + brand logo / tagline without overlap
+- [x] Deploy production `dist/` to `gh-pages`
+- [x] Bonanza mid-claim / seat-count resume (`normalizeBonanzaState`)
+- [x] Maskable icons with safe-zone padding
+- [x] Bonanza ClaimBanner + MichiganHud components
 
 ## Left to build
 

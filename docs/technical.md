@@ -2,7 +2,7 @@
 
 ## Stack
 
-- Vite 7, React 19, TypeScript 7, React Router (HashRouter)
+- Vite 8, React 19, TypeScript 7, React Router (HashRouter)
 - `vite-plugin-pwa` with `base: './'`, `filename: 'sw.js'`, Workbox `generateSW`
 - D3 7 for the stats marks
 - Vitest 5 for engine tests
@@ -37,8 +37,13 @@ npm run pack:mac
 - **Dual persistence.** `persistVault` writes localStorage when possible and always mirrors JSON to IndexedDB (`card-city` / `vault`). `loadVaultAsync` falls back to IndexedDB if localStorage is empty (quota eviction or cleared site data).
 - **PWA verify.** `scripts/verify-pwa.mjs` asserts `dist/sw.js`, `./assets` URLs, and manifest `./` scope. Wired into `npm run build` and `.github/workflows/ci.yml`.
 - **Michigan CPU module.** House Michigan decisions live in `src/games/bonanza/michiganCpu.ts` (`chooseMichiganPlay` / `cpuMichigan`) with fixtures in `tests/bonanza-michigan.test.ts`.
+- **Bonanza multi-seat + paced claims.** Player count is 4–6 (`vault.bonanzaPlayers`). Claim pots advance one at a time; eligible user seats get Call/Snooze; if the next Michigan rank was already discarded the same seat keeps the turn (stop marker / new color lead).
+- **Bonanza resume.** `normalizeBonanzaState` runs inside `deserializeVault` so a refresh mid-claims restores `playerCount`, `claimStep`, and `claimWaiting`, and syncs `bonanzaPlayers` to the live hand.
+- **iOS / maskable icons.** `icon-180.png` for apple-touch; `icon-192/512.png` (`purpose: any`); `icon-*-maskable.png` with ~80% safe-zone padding (`purpose: maskable`).
+- **Bonanza HUD components.** `ClaimBanner` and `MichiganHud` under `src/components/bonanza/`.
+- **Compact tables.** `game-compact` / `controls-compact` tighten Roulette and Bonanza (and other tables) to reduce vertical scroll.
 - **One shoe.** User and CPU are dealt from the same shuffled deck. That is the fair algorithm for blackjack and hold'em.
-- **Bonanza shoe.** One 53-card pack (joker included) is dealt to both seats plus the widow.
+- **Bonanza shoe.** One 53-card pack (joker included) is dealt across seats plus the widow.
 - **Rejection sampling.** `uniformInt` and `entropyUniform` in `src/lib/random.ts` avoid modulo bias. Roulette calls `entropyUniform(source, 38)`.
 - **Even blackjack bets.** Denominations are $10, $50, $100, and $500 so a 3:2 payout is a whole number of chips. Roulette also offers $25 because 35:1 and 2:1 stay whole.
 - **Wallet writes are absolute.** A screen computes the next vault, then replaces state with that object. Bonanza recomputes `startingChips + profit` on every settle so mid-hand updates cannot double-ante.
@@ -62,8 +67,8 @@ History is capped at 400 entries (`config/table.ts`). The vault version is `1`. 
 - `blackjack.test.ts` — soft totals, 3:2, dealer peek, soft 17, bust, double, split aces, wallet
 - `poker.test.ts` — category order, wheel, kickers, check-down, fold, odd-chip split, CPU aces and 7-2
 - `roulette.test.ts` — 38 pockets, payouts, green numbers, session wallet
-- `bonanza.test.ts` — ante/deal, sequence ranking, widow, money cards, wallet gate
-- `bonanza-michigan.test.ts` — stop/lead fixtures for the house Michigan CPU
+- `bonanza.test.ts` — 4–6 seat ante/deal, paced claims, widow, Michigan same-seat on dead next, wallet gate
+- `bonanza-michigan.test.ts` — stop/lead / already-discarded next fixtures for the house Michigan CPU
 - `vault-persist.test.ts` — localStorage quota fallback to IndexedDB
 - `stats.test.ts` — win percentage, mode, corrupt saves, poker history
 
