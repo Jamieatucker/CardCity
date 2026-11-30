@@ -4,7 +4,7 @@ Offline Progressive Web App for local card tables: blackjack, Texas hold'em, Ame
 
 GitHub Pages repo name: **CardCityApp**. The Vite `base` is `./` so the build works from that subdirectory.
 
-**Deploy:** push to `main` runs `.github/workflows/deploy-pages.yml`, which builds `dist/` and publishes it. In the repo Settings → Pages, set Source to **GitHub Actions** (not “Deploy from a branch” on the source tree). Serving the repo root fails because browsers cannot run raw `src/main.tsx`.
+**Deploy:** push to `main` runs `.github/workflows/deploy-pages.yml`, which builds `dist/` and force-publishes an orphan `gh-pages` branch. In Settings → Pages, set Source to **Deploy from a branch** → `gh-pages` / `/ (root)`. Serving `main` at the repo root fails because browsers cannot run raw `src/main.tsx`.
 
 ## Run locally
 
