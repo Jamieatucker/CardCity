@@ -25,6 +25,7 @@ alwaysApply: true
 - HashRouter avoids GitHub Pages 404s for client routes when there is no server rewrite.
 - Verify PWAs against a production preview (`vite preview`), not only `vite dev` — the service worker is build-only here.
 - Never `npx serve .` on the Vite repo root. That 404s `manifest.json` / icons / `sw.js` (they live in `public/` and `dist/`) and serves raw `/src/main.tsx`. Use `npm run dev`, or `npm run build` then `npm run preview` / `npx serve dist`.
+- GitHub Pages for a Vite app must publish `dist/`, not `main`. Absolute `/src/main.tsx` resolves to `username.github.io/src/...` (404) on project pages. Keep `base: './'`, deploy an orphan `gh-pages` branch, and set Pages source to that branch.
 - Offline checks need the SW controller active first; then CDP `Network.emulateNetworkConditions({ offline: true })` and reload.
 - `canStartNewMichiganRun` / `startNewMichiganRun` must use `state.turn`, not the default seat 0, or the house cannot open a new color after a stop.
 - Opposite-color Michigan leads must pick the lowest card across both opposite suits, not the first suit that has any card.

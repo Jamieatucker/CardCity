@@ -27,3 +27,7 @@ Card City is a Vite + React offline-first PWA for GitHub Pages (`CardCityApp`, `
 ## Local server note
 
 `npx serve .` on the repo root breaks the app (404 for `manifest.json` / icons / `sw.js`, raw TSX). Use `npm run dev` or `npm run build` then `npm run preview` / `npx serve dist`.
+
+## GitHub Pages
+
+Public site is https://jamieatucker.github.io/CardCityApp/. It must serve the Vite `dist/` on the `gh-pages` branch (not the `main` source tree). Deploy workflow: `.github/workflows/deploy-pages.yml` (peaceiris → orphan `gh-pages`). Pages setting: branch `gh-pages` / root.
