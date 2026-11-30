@@ -151,20 +151,20 @@ export function RouletteTable() {
             <Outside label="Odd" selected={selected("odd")} onClick={() => toggle(outsideBet("odd", chip))} />
             <Outside label="19–36" selected={selected("high")} onClick={() => toggle(outsideBet("high", chip))} />
           </div>
-          <div className="outside-row">
+          <div className="outside-row column-row">
             <Outside label="Column 1" selected={selected("column:1")} onClick={() => toggle(columnBet(1, chip))} />
             <Outside label="Column 2" selected={selected("column:2")} onClick={() => toggle(columnBet(2, chip))} />
             <Outside label="Column 3" selected={selected("column:3")} onClick={() => toggle(columnBet(3, chip))} />
           </div>
         </div>
       </div>
-      <div className="controls">
-        <div className="chip-row" role="group" aria-label="Chip size">
+      <div className="controls controls-compact roulette-controls">
+        <div className="chip-row roulette-chip-row" role="group" aria-label="Chip size">
           {CHIP_DENOMS.map((amount) => (
             <button
               key={amount}
               type="button"
-              className={`chip ${chip === amount ? "selected" : ""}`}
+              className={`chip roulette-chip ${chip === amount ? "selected" : ""}`}
               aria-pressed={chip === amount}
               onClick={() => setChip(amount)}
             >
