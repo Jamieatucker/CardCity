@@ -65,7 +65,7 @@ if (!gotLock) app.quit();
 app.setName("Card City");
 
 app.whenReady().then(async () => {
-  const root = path.join(__dirname, "..", "out");
+  const root = path.join(__dirname, "..", "dist");
   if (!fs.existsSync(path.join(root, "index.html"))) {
     const window = new BrowserWindow({ width: 640, height: 320, title: "Card City" });
     window.loadURL(`data:text/html,${encodeURIComponent("<h1>Build the web app first</h1><p>Run npm run build, then open Card City again.</p>")}`);

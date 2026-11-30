@@ -1,5 +1,6 @@
 import { HISTORY_LIMIT, LEGACY_STORAGE_KEY, STARTING_CHIPS, STORAGE_KEY } from "@config/table";
 import type { BlackjackState } from "@/games/blackjack/engine";
+import type { BonanzaState } from "@/games/bonanza/engine";
 import type { Seat, PokerState } from "@/games/poker/engine";
 import type { HistoryEntry } from "@/lib/stats";
 
@@ -9,8 +10,11 @@ export interface Vault {
   history: HistoryEntry[];
   /** Button seat for the next poker hand. 0 is the user. */
   button: Seat;
+  /** Dealer seat for the next Bonanza deal. 0 is the user. */
+  bonanzaDealer: Seat;
   blackjack: BlackjackState | null;
   poker: PokerState | null;
+  bonanza: BonanzaState | null;
   notice: string | null;
 }
 
@@ -20,8 +24,10 @@ export function emptyVault(): Vault {
     chips: STARTING_CHIPS,
     history: [],
     button: 0,
+    bonanzaDealer: 0,
     blackjack: null,
     poker: null,
+    bonanza: null,
     notice: null,
   };
 }
@@ -47,8 +53,10 @@ export function deserializeVault(raw: string | null): Vault {
       chips: Math.max(0, Math.floor(parsed.chips)),
       history: Array.isArray(parsed.history) ? parsed.history.slice(-HISTORY_LIMIT) : [],
       button: isSeat(parsed.button) ? parsed.button : 0,
+      bonanzaDealer: isSeat(parsed.bonanzaDealer) ? parsed.bonanzaDealer : 0,
       blackjack: parsed.blackjack ?? null,
       poker: parsed.poker ?? null,
+      bonanza: parsed.bonanza ?? null,
       notice: null,
     };
   } catch {

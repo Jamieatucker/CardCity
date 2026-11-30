@@ -1,4 +1,3 @@
-"use client";
 
 import { useState } from "react";
 import { CHIP_DENOMS } from "@config/table";

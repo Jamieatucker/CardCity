@@ -1,4 +1,4 @@
-import { rankValue, type Card } from "@/lib/cards";
+import { isStandardCard, rankValue, type Card, type StandardCard } from "@/lib/cards";
 
 export const HAND_CATEGORIES = [
   "high-card",
@@ -55,7 +55,7 @@ export function straightHigh(values: readonly number[]): number | null {
   return null;
 }
 
-function evaluateFive(cards: Card[]): HandRank {
+function evaluateFive(cards: StandardCard[]): HandRank {
   const values = cards.map((card) => rankValue(card.rank)).sort((left, right) => right - left);
   const flush = cards.every((card) => card.suit === cards[0].suit);
   const counts = new Map<number, number>();
@@ -123,9 +123,9 @@ function evaluateFive(cards: Card[]): HandRank {
   return { category: "high-card", label: "High card", score: packScore("high-card", values), cards };
 }
 
-function combinations(cards: Card[], size: number): Card[][] {
-  const found: Card[][] = [];
-  const current: Card[] = [];
+function combinations(cards: StandardCard[], size: number): StandardCard[][] {
+  const found: StandardCard[][] = [];
+  const current: StandardCard[] = [];
   const walk = (start: number) => {
     if (current.length === size) {
       found.push(current.slice());
@@ -146,6 +146,12 @@ export function bestHand(cards: readonly Card[]): HandRank {
   if (cards.length < 5 || cards.length > 7) {
     throw new Error("A poker hand needs 5 to 7 cards");
   }
+  return bestFiveFrom(cards.filter(isStandardCard));
+}
+
+/** Best five-card poker hand from five or more standard cards. */
+export function bestFiveFrom(cards: readonly StandardCard[]): HandRank {
+  if (cards.length < 5) throw new Error("A poker hand needs at least 5 cards");
   const pool = cards.map((card) => ({ ...card }));
   let best: HandRank | null = null;
   for (const combo of combinations(pool, 5)) {

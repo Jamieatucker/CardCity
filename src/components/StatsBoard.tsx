@@ -1,5 +1,3 @@
-"use client";
-
 import { useEffect, useRef, useState } from "react";
 import * as d3 from "d3";
 import { useVault } from "@/components/VaultProvider";
@@ -11,6 +9,7 @@ const GAME_LABEL: Record<GameId, string> = {
   blackjack: "Blackjack",
   poker: "Hold'em",
   roulette: "Roulette",
+  bonanza: "Bonanza",
 };
 
 export function StatsBoard() {

@@ -2,30 +2,27 @@
 
 ## Focus
 
-Card City is initialized. The current tree is the first complete pass: three games, stats, tests, memory files, and a Mac app script.
+Card City is a Vite + React offline-first PWA for GitHub Pages (`CardCityApp`, `base: './'`). Games: blackjack, heads-up hold'em, American roulette, and Bonanza. Wallet and history live in `localStorage`.
 
 ## Decisions in force
 
-- One shuffled shoe deals both seats. Two decks would duplicate cards.
-- American roulette. Every pocket is 1/38. Extra entropy is XOR'd in and does not weight the wheel.
-- Heads-up poker. Blinds 10/20. CPU stack matches the player at the start of the hand.
-- Dealer stands on soft 17. Blackjack pays 3 to 2. One split. Split aces take one card.
-- Win percentage includes pushes. Wallet starts at 1000. Rebuy restores 1000 only between hands.
-- Screens replace the vault with a precomputed object so chip math cannot run twice.
-- SVG wheel coordinates are rounded so server and browser HTML match.
-- A big hand is one settled result whose chip change is greater than $500. The share is measured against the stack from before that hand.
+- Vite + `vite-plugin-pwa` (Workbox `sw.js`) instead of Next.js or a hand-written service worker.
+- Manifest uses relative `start_url` / `scope` of `./`. Icons are SVG placeholders at 192 and 512.
+- HashRouter so subdirectory hosting does not need rewrite rules.
+- One shuffled shoe deals both seats in blackjack and hold'em.
+- American roulette. Every pocket is 1/38.
+- Bonanza: ten board pots, widow, claim/poker resolution, Michigan race for the kitty. Heads-up vs house.
+- Screens replace the vault with a precomputed object so chip math cannot run twice. Bonanza always uses `startingChips + profit`.
 
 ## Recent changes
 
-- Added the engines, session wallet, Vice City UI, D3 stats, Electron shell, and tests.
-- Fixed a roulette hydration mismatch caused by unrounded trig values.
-- Allowed the Next dev server to talk to `127.0.0.1`, and turned off the dev indicator that covered buttons.
-- Removed the palm silhouettes. The night is a soft blended glow, with dark panels behind the type.
-- Card games animate the deal, the hole-card reveal, and the status line. The roulette wheel sits above the numbers. Phone nav wraps instead of clipping.
-- The product name is Card City. Wins and losses use a large banner. Confetti plays when one hand moves more than $500. Blackjack and hold'em are centered.
+- Migrated from Next.js static export to Vite React SPA + PWA.
+- Added `public/manifest.json`, icon SVGs, and SW registration in `index.html`.
+- Added Bonanza engine, table UI, session wiring, stats filter, and tests.
+- README trimmed to game rules and local PWA run instructions.
 
 ## Next steps
 
-- Play a longer session and tune the CPU thresholds if the house folds too often.
-- Add inside roulette bets only if the layout still fits a phone.
+- Play longer Bonanza sessions and tune CPU widow / Michigan heuristics.
+- Optional: PNG raster icons alongside the SVG placeholders for older install prompts.
 - Notarize the Mac app if it will be shared beyond this computer.

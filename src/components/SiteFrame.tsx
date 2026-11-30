@@ -1,7 +1,4 @@
-"use client";
-
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, useLocation } from "react-router-dom";
 import { STARTING_CHIPS } from "@config/table";
 import { rebuy } from "@/games/session";
 import { useVault } from "@/components/VaultProvider";
@@ -12,6 +9,7 @@ const LINKS = [
   { href: "/blackjack", label: "Blackjack" },
   { href: "/poker", label: "Hold'em" },
   { href: "/roulette", label: "Roulette" },
+  { href: "/bonanza", label: "Bonanza" },
   { href: "/stats", label: "Stats" },
 ];
 
@@ -21,7 +19,7 @@ function current(pathname: string, href: string): boolean {
 }
 
 export function SiteFrame({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const { pathname } = useLocation();
   const { vault, hydrated, update } = useVault();
   const canRebuy = hydrated && vault.chips < STARTING_CHIPS && !unfinished(vault);
 
@@ -35,13 +33,13 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
           Skip to table
         </a>
         <header className="topbar">
-          <Link href="/" className="brand">
+          <Link to="/" className="brand">
             <span>Card City</span>
             <small>Miami after dark</small>
           </Link>
           <nav className="nav" aria-label="Games">
             {LINKS.map((link) => (
-              <Link key={link.href} href={link.href} aria-current={current(pathname, link.href) ? "page" : undefined}>
+              <Link key={link.href} to={link.href} aria-current={current(pathname, link.href) ? "page" : undefined}>
                 {link.label}
               </Link>
             ))}
@@ -64,14 +62,20 @@ export function SiteFrame({ children }: { children: React.ReactNode }) {
         <main id="table">{children}</main>
         <footer className="fineprint">
           Local play only. Chips are not money. One shuffled shoe deals both seats. Every roulette pocket is 1 in 38.
+          Saves stay in this browser.
         </footer>
       </div>
     </>
   );
 }
 
-function unfinished(vault: { blackjack: { paid: boolean } | null; poker: { paid: boolean } | null }): boolean {
+function unfinished(vault: {
+  blackjack: { paid: boolean } | null;
+  poker: { paid: boolean } | null;
+  bonanza: { paid: boolean } | null;
+}): boolean {
   if (vault.blackjack && !vault.blackjack.paid) return true;
   if (vault.poker && !vault.poker.paid) return true;
+  if (vault.bonanza && !vault.bonanza.paid) return true;
   return false;
 }

@@ -20,3 +20,6 @@ alwaysApply: true
 - Dev URLs: prefer `localhost`. Next blocks some dev assets from `127.0.0.1` unless `allowedDevOrigins` lists that host.
 - Card motion should key the face-down card separately from the face-up card. Reusing one DOM node keeps the deal animation from playing when a hole card flips.
 - A big result is the chip change on one settled hand, not the night's net. Compare it with the stack from before that hand, which is the wallet after the hand minus the profit.
+- Prefer Vite + `vite-plugin-pwa` with `base: './'` for GitHub Pages subdirectory PWAs. Register `./sw.js` from `index.html` when the brief asks for that path; keep `injectRegister: false`.
+- Bonanza wallet math must recompute from `startingChips + profit` on every settle. Deducting the board ante from the live vault on each update double-charges mid-hand.
+- HashRouter avoids GitHub Pages 404s for client routes when there is no server rewrite.

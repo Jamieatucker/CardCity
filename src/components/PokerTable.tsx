@@ -1,4 +1,3 @@
-"use client";
 
 import { useVault } from "@/components/VaultProvider";
 import { CardRow, PlayingCard } from "@/components/PlayingCard";

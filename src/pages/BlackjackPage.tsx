@@ -1,5 +1,5 @@
 import { BlackjackTable } from "@/components/BlackjackTable";
 
-export default function BlackjackPage() {
+export function BlackjackPage() {
   return <BlackjackTable />;
 }

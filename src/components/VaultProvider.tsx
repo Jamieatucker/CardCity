@@ -1,5 +1,3 @@
-"use client";
-
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { loadVault, saveVault, type Vault } from "@/lib/vault";
 

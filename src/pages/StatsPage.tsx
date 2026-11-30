@@ -1,5 +1,5 @@
 import { StatsBoard } from "@/components/StatsBoard";
 
-export default function StatsPage() {
+export function StatsPage() {
   return <StatsBoard />;
 }

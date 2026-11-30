@@ -1,11 +1,11 @@
-export type GameId = "blackjack" | "poker" | "roulette";
+export type GameId = "blackjack" | "poker" | "roulette" | "bonanza";
 export type HandResult = "win" | "loss" | "push";
 
 export interface HistoryEntry {
   id: string;
   game: GameId;
   result: HandResult;
-  /** Hand name, blackjack total, or roulette pocket. */
+  /** Hand name, blackjack total, roulette pocket, or Bonanza result. */
   detail: string;
   profit: number;
   at: number;
@@ -35,7 +35,7 @@ export interface Summary {
   byGame: Record<GameId, GameTally>;
 }
 
-export const GAME_IDS: GameId[] = ["blackjack", "poker", "roulette"];
+export const GAME_IDS: GameId[] = ["blackjack", "poker", "roulette", "bonanza"];
 
 function emptyTally(): GameTally {
   return { wins: 0, losses: 0, pushes: 0 };
@@ -47,6 +47,7 @@ export function summarize(entries: readonly HistoryEntry[], game?: GameId): Summ
     blackjack: emptyTally(),
     poker: emptyTally(),
     roulette: emptyTally(),
+    bonanza: emptyTally(),
   };
   const details = new Map<string, number>();
   let wins = 0;

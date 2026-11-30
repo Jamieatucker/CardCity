@@ -1,5 +1,5 @@
 import { RouletteTable } from "@/components/RouletteTable";
 
-export default function RoulettePage() {
+export function RoulettePage() {
   return <RouletteTable />;
 }

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "react-router-dom";
 
 const POSTERS = [
   {
@@ -20,6 +20,12 @@ const POSTERS = [
     copy: "American wheel with 0 and 00. Each pocket is chosen with an equal 1 in 38 chance.",
   },
   {
+    href: "/bonanza",
+    kicker: "Pots",
+    title: "Bonanza",
+    copy: "Michigan Rummy on the Bonanza board. Claim pots, play poker, then race to empty your hand.",
+  },
+  {
     href: "/stats",
     kicker: "Charts",
     title: "Your night",
@@ -27,18 +33,18 @@ const POSTERS = [
   },
 ];
 
-export default function HomePage() {
+export function LobbyPage() {
   return (
     <section className="hero">
       <p className="eyebrow">Tropical nights, local tables</p>
       <h1>Play the strip without leaving the room.</h1>
       <p className="lede">
-        Card City deals blackjack, Texas hold&apos;em, and American roulette from one wallet. The shoe is shuffled
-        once per hand. The wheel does not keep a favorite number.
+        Card City deals blackjack, Texas hold&apos;em, American roulette, and Bonanza from one wallet. The shoe is
+        shuffled once per hand. Everything saves on this device.
       </p>
       <div className="poster-grid">
         {POSTERS.map((poster) => (
-          <Link key={poster.href} href={poster.href} className="poster">
+          <Link key={poster.href} to={poster.href} className="poster">
             <span>{poster.kicker}</span>
             <h2>{poster.title}</h2>
             <p>{poster.copy}</p>

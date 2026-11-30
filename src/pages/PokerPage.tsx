@@ -1,5 +1,5 @@
 import { PokerTable } from "@/components/PokerTable";
 
-export default function PokerPage() {
+export function PokerPage() {
   return <PokerTable />;
 }

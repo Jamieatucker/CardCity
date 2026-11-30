@@ -1,19 +1,52 @@
-import { isRedSuit, suitSymbol, type Card } from "@/lib/cards";
+import { isJoker, isRedSuit, suitSymbol, type Card } from "@/lib/cards";
 
-export function PlayingCard({ card, hidden = false }: { card?: Card; hidden?: boolean }) {
+export function PlayingCard({
+  card,
+  hidden = false,
+  selected = false,
+  onSelect,
+}: {
+  card?: Card;
+  hidden?: boolean;
+  selected?: boolean;
+  onSelect?: () => void;
+}) {
   const faceUp = Boolean(card) && !hidden;
+  const className = [
+    "playing-card",
+    faceUp ? "face-in" : "back deal-in",
+    faceUp && card && !isJoker(card) && isRedSuit(card.suit) ? "red" : "",
+    faceUp && card && isJoker(card) ? "joker" : "",
+    selected ? "selected-card" : "",
+    onSelect ? "playable-card" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   if (!faceUp || !card) {
     const id = card ? `${card.rank}${card.suit}` : "empty";
-    return <div key={`down-${id}`} className="playing-card back deal-in" role="img" aria-label="Face-down card" />;
+    return <div key={`down-${id}`} className={className} role="img" aria-label="Face-down card" />;
   }
+
+  if (isJoker(card)) {
+    const body = (
+      <div className={className} role="img" aria-label="Joker">
+        <span>Jok</span>
+        <strong>★</strong>
+        <span className="flip">Jok</span>
+      </div>
+    );
+    if (!onSelect) return body;
+    return (
+      <button type="button" className="card-button" onClick={onSelect} aria-pressed={selected}>
+        {body}
+      </button>
+    );
+  }
+
   const symbol = suitSymbol(card.suit);
-  return (
-    <div
-      key={`${card.rank}${card.suit}`}
-      className={`playing-card face-in ${isRedSuit(card.suit) ? "red" : "black"}`}
-      role="img"
-      aria-label={`${card.rank} of ${card.suit}`}
-    >
+  const body = (
+    <div className={className} role="img" aria-label={`${card.rank} of ${card.suit}`}>
       <span>
         {card.rank}
         {symbol}
@@ -24,6 +57,12 @@ export function PlayingCard({ card, hidden = false }: { card?: Card; hidden?: bo
         {symbol}
       </span>
     </div>
+  );
+  if (!onSelect) return body;
+  return (
+    <button type="button" className="card-button" onClick={onSelect} aria-pressed={selected}>
+      {body}
+    </button>
   );
 }
 
