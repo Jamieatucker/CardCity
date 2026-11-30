@@ -1,0 +1,71 @@
+import { HISTORY_LIMIT, LEGACY_STORAGE_KEY, STARTING_CHIPS, STORAGE_KEY } from "@config/table";
+import type { BlackjackState } from "@/games/blackjack/engine";
+import type { Seat, PokerState } from "@/games/poker/engine";
+import type { HistoryEntry } from "@/lib/stats";
+
+export interface Vault {
+  version: 1;
+  chips: number;
+  history: HistoryEntry[];
+  /** Button seat for the next poker hand. 0 is the user. */
+  button: Seat;
+  blackjack: BlackjackState | null;
+  poker: PokerState | null;
+  notice: string | null;
+}
+
+export function emptyVault(): Vault {
+  return {
+    version: 1,
+    chips: STARTING_CHIPS,
+    history: [],
+    button: 0,
+    blackjack: null,
+    poker: null,
+    notice: null,
+  };
+}
+
+export function serializeVault(vault: Vault): string {
+  const { notice: _notice, ...stored } = vault;
+  return JSON.stringify(stored);
+}
+
+function isSeat(value: unknown): value is Seat {
+  return value === 0 || value === 1;
+}
+
+export function deserializeVault(raw: string | null): Vault {
+  if (!raw) return emptyVault();
+  try {
+    const parsed = JSON.parse(raw) as Partial<Vault>;
+    if (!parsed || parsed.version !== 1 || typeof parsed.chips !== "number" || !Number.isFinite(parsed.chips)) {
+      return emptyVault();
+    }
+    return {
+      version: 1,
+      chips: Math.max(0, Math.floor(parsed.chips)),
+      history: Array.isArray(parsed.history) ? parsed.history.slice(-HISTORY_LIMIT) : [],
+      button: isSeat(parsed.button) ? parsed.button : 0,
+      blackjack: parsed.blackjack ?? null,
+      poker: parsed.poker ?? null,
+      notice: null,
+    };
+  } catch {
+    return emptyVault();
+  }
+}
+
+export function loadVault(storage: Pick<Storage, "getItem"> | null): Vault {
+  if (!storage) return emptyVault();
+  const current = storage.getItem(STORAGE_KEY);
+  if (current) return deserializeVault(current);
+  return deserializeVault(storage.getItem(LEGACY_STORAGE_KEY));
+}
+
+export function saveVault(storage: Pick<Storage, "setItem" | "removeItem">, vault: Vault): void {
+  storage.setItem(STORAGE_KEY, serializeVault(vault));
+  storage.removeItem(LEGACY_STORAGE_KEY);
+}
+
+export { STORAGE_KEY };

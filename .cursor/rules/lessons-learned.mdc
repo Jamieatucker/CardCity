@@ -1,0 +1,22 @@
+---
+description: captures important patterns, preferences, and project intelligence, living document that grows smarter as progress happens
+globs: 
+alwaysApply: false
+---
+---
+description: Stores important patterns, preferences, and project intelligence, living document that grows smarter as progress happens
+globs: 
+alwaysApply: true
+---
+
+# Lessons
+
+- Deal both seats from one shuffled shoe. A private deck per seat duplicates cards and changes the odds.
+- Fair roulette is a uniform draw over 38 pockets. Extra entropy belongs in the random stream (XOR, then rejection sampling), not in the probabilities.
+- Precompute the next wallet and replace state with that object. Applying a chip delta inside a React updater can charge the player twice in strict mode.
+- Round SVG geometry before putting it in server-rendered markup. `Math.cos` can differ by one ulp between Node and the browser and fail hydration.
+- TypeScript 7 rejects `baseUrl`. Path aliases need a `./` prefix.
+- The poker CPU is a threshold bot. Tune it in `src/games/poker/cpu.ts` and cover the change with a scripted deck in `tests/poker.test.ts`.
+- Dev URLs: prefer `localhost`. Next blocks some dev assets from `127.0.0.1` unless `allowedDevOrigins` lists that host.
+- Card motion should key the face-down card separately from the face-up card. Reusing one DOM node keeps the deal animation from playing when a hole card flips.
+- A big result is the chip change on one settled hand, not the night's net. Compare it with the stack from before that hand, which is the wallet after the hand minus the profit.
