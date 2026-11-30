@@ -17,7 +17,10 @@ Offline-first PWA on Vite. Blackjack, heads-up hold'em, American roulette, and B
 - [x] Vite PWA with `base: './'`, relative manifest, `sw.js` precache
 - [x] Static export suitable for GitHub Pages subdirectory (CardCityApp)
 - [x] Electron can serve `dist/`
-- [x] Unit tests in `tests/` (32 passing)
+- [x] Unit tests in `tests/` (41 passing)
+- [x] IndexedDB vault mirror + localStorage quota fallback
+- [x] `verify:pwa` script and GitHub Actions CI
+- [x] Bonanza Michigan CPU module with stop/lead fixtures
 
 ## Left to build
 

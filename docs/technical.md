@@ -34,6 +34,9 @@ npm run pack:mac
 - **Vite over Next.** `vite-plugin-pwa` and relative GitHub Pages hosting are first-class with Vite. The previous Next static export was replaced; engines and vault stayed the same.
 - **Relative base.** `base: './'` plus HashRouter keeps CardCityApp working from a GitHub Pages subdirectory without rewrite rules.
 - **Manual SW registration.** `index.html` registers `./sw.js`. The plugin still generates the worker; `injectRegister` is false to match the required registration path.
+- **Dual persistence.** `persistVault` writes localStorage when possible and always mirrors JSON to IndexedDB (`card-city` / `vault`). `loadVaultAsync` falls back to IndexedDB if localStorage is empty (quota eviction or cleared site data).
+- **PWA verify.** `scripts/verify-pwa.mjs` asserts `dist/sw.js`, `./assets` URLs, and manifest `./` scope. Wired into `npm run build` and `.github/workflows/ci.yml`.
+- **Michigan CPU module.** House Michigan decisions live in `src/games/bonanza/michiganCpu.ts` (`chooseMichiganPlay` / `cpuMichigan`) with fixtures in `tests/bonanza-michigan.test.ts`.
 - **One shoe.** User and CPU are dealt from the same shuffled deck. That is the fair algorithm for blackjack and hold'em.
 - **Bonanza shoe.** One 53-card pack (joker included) is dealt to both seats plus the widow.
 - **Rejection sampling.** `uniformInt` and `entropyUniform` in `src/lib/random.ts` avoid modulo bias. Roulette calls `entropyUniform(source, 38)`.
@@ -60,6 +63,8 @@ History is capped at 400 entries (`config/table.ts`). The vault version is `1`. 
 - `poker.test.ts` — category order, wheel, kickers, check-down, fold, odd-chip split, CPU aces and 7-2
 - `roulette.test.ts` — 38 pockets, payouts, green numbers, session wallet
 - `bonanza.test.ts` — ante/deal, sequence ranking, widow, money cards, wallet gate
+- `bonanza-michigan.test.ts` — stop/lead fixtures for the house Michigan CPU
+- `vault-persist.test.ts` — localStorage quota fallback to IndexedDB
 - `stats.test.ts` — win percentage, mode, corrupt saves, poker history
 
 ## Constraints

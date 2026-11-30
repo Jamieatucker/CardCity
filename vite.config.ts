@@ -8,6 +8,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig({
   base: "./",
+  publicDir: "public",
   plugins: [
     react(),
     VitePWA({
@@ -21,6 +22,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,ico,png,svg,woff,woff2,json}"],
         navigateFallback: "index.html",
       },
+      // Dev SW is optional; keep off so HMR stays simple. Use `npm run preview` to test sw.js.
       devOptions: {
         enabled: false,
       },

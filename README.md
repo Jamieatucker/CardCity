@@ -6,19 +6,28 @@ GitHub Pages repo name: **CardCityApp**. The Vite `base` is `./` so the build wo
 
 ## Run locally
 
+Use Vite — do **not** run `npx serve .` on the project root. That serves unbuilt source, so `/src/main.tsx` is raw TypeScript and `manifest.json` / icons / `sw.js` 404 (they live under `public/` and `dist/`).
+
 ```bash
 npm install
 npm test
 npm run dev
 ```
 
-Open the URL Vite prints (usually `http://localhost:5173`).
+Open the URL Vite prints (usually `http://localhost:5173`). Vite maps `public/manifest.json` and `public/icons/` correctly and transforms the React app.
 
 Production build (service worker + offline assets):
 
 ```bash
 npm run build
 npm run preview
+```
+
+To use a static file server instead of Vite preview, serve the **build output** only:
+
+```bash
+npm run build
+npx serve dist
 ```
 
 Install from the browser (“Add to Home Screen” / install icon) after a production build is served over HTTPS or localhost.

@@ -13,11 +13,12 @@ import {
 import {
   canStartNewMichiganRun,
   legalMichiganPlays,
+  lowestStarter,
   POT_IDS,
   potLabel,
   type PotId,
 } from "@/games/bonanza/engine";
-import { cardKey, isStandardCard, rankValue, type Card } from "@/lib/cards";
+import { cardKey } from "@/lib/cards";
 import { cryptoSource } from "@/lib/random";
 import { formatChips } from "@utils/format";
 
@@ -149,24 +150,9 @@ function playableKeys(state: ReturnType<typeof useVault>["vault"]["bonanza"]): S
   const keys = new Set<string>();
   if (!state || state.phase !== "michigan" || state.turn !== 0) return keys;
   for (const card of legalMichiganPlays(state, 0)) keys.add(cardKey(card));
-  if (keys.size > 0 || !canStartNewMichiganRun(state, 0)) return keys;
-  const lead = state.lead;
-  const standards = state.hands[0].filter(isStandardCard);
-  if (!lead) {
-    const lowest = [...standards].sort((a, b) => rankValue(a.rank) - rankValue(b.rank))[0];
-    if (lowest) keys.add(cardKey(lowest));
-    return keys;
-  }
-  const red = lead.suit === "hearts" || lead.suit === "diamonds";
-  const opposites = red ? (["spades", "clubs"] as const) : (["hearts", "diamonds"] as const);
-  for (const suit of opposites) {
-    const suited = standards.filter((card) => card.suit === suit).sort((a, b) => rankValue(a.rank) - rankValue(b.rank));
-    if (suited[0]) {
-      keys.add(cardKey(suited[0]));
-      return keys;
-    }
-  }
-  const lowest = [...standards].sort((a, b) => rankValue(a.rank) - rankValue(b.rank))[0];
-  if (lowest) keys.add(cardKey(lowest));
+  if (keys.size > 0) return keys;
+  if (!canStartNewMichiganRun(state, 0) && state.lead) return keys;
+  const starter = lowestStarter(state, 0);
+  if (starter) keys.add(cardKey(starter));
   return keys;
 }

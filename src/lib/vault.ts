@@ -3,6 +3,7 @@ import type { BlackjackState } from "@/games/blackjack/engine";
 import type { BonanzaState } from "@/games/bonanza/engine";
 import type { Seat, PokerState } from "@/games/poker/engine";
 import type { HistoryEntry } from "@/lib/stats";
+import { browserVaultIdb, vaultIdbKey, type VaultIdb } from "@/lib/vaultIdb";
 
 export interface Vault {
   version: 1;
@@ -71,9 +72,71 @@ export function loadVault(storage: Pick<Storage, "getItem"> | null): Vault {
   return deserializeVault(storage.getItem(LEGACY_STORAGE_KEY));
 }
 
+/**
+ * Prefer localStorage. If it is empty or unreadable, fall back to the IndexedDB mirror
+ * so a quota eviction of localStorage does not wipe the night.
+ */
+export async function loadVaultAsync(
+  storage: Pick<Storage, "getItem"> | null,
+  idb: VaultIdb | null = typeof indexedDB === "undefined" ? null : browserVaultIdb(),
+): Promise<Vault> {
+  const fromStorage = loadVault(storage);
+  if (storage?.getItem(STORAGE_KEY) || storage?.getItem(LEGACY_STORAGE_KEY)) {
+    return fromStorage;
+  }
+  if (!idb) return fromStorage;
+  try {
+    const raw = await idb.get(vaultIdbKey());
+    if (raw) return deserializeVault(raw);
+  } catch {
+    /* IndexedDB may be blocked in private mode; keep the empty/local vault. */
+  }
+  return fromStorage;
+}
+
 export function saveVault(storage: Pick<Storage, "setItem" | "removeItem">, vault: Vault): void {
   storage.setItem(STORAGE_KEY, serializeVault(vault));
   storage.removeItem(LEGACY_STORAGE_KEY);
+}
+
+export interface PersistResult {
+  localStorage: boolean;
+  indexedDB: boolean;
+}
+
+/**
+ * Write the vault to localStorage when possible and always mirror to IndexedDB.
+ * If localStorage throws (quota), IndexedDB remains the durable copy.
+ */
+export async function persistVault(
+  storage: Pick<Storage, "setItem" | "removeItem">,
+  vault: Vault,
+  idb: VaultIdb | null = typeof indexedDB === "undefined" ? null : browserVaultIdb(),
+): Promise<PersistResult> {
+  const raw = serializeVault(vault);
+  let localOk = false;
+  try {
+    storage.setItem(STORAGE_KEY, raw);
+    storage.removeItem(LEGACY_STORAGE_KEY);
+    localOk = true;
+  } catch {
+    localOk = false;
+  }
+
+  let idbOk = false;
+  if (idb) {
+    try {
+      await idb.set(vaultIdbKey(), raw);
+      idbOk = true;
+    } catch {
+      idbOk = false;
+    }
+  }
+
+  if (!localOk && !idbOk) {
+    throw new Error("Could not save the wallet to localStorage or IndexedDB.");
+  }
+  return { localStorage: localOk, indexedDB: idbOk };
 }
 
 export { STORAGE_KEY };

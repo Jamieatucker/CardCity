@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
-  advanceCpu,
   bestSequence,
   dealBonanza,
   keepHand,
   playMichiganCard,
   takeWidow,
 } from "@/games/bonanza/engine";
+import { advanceCpu } from "@/games/bonanza/michiganCpu";
 import { startBonanza, bonanzaKeepHand } from "@/games/session";
 import { createJokerDeck, type Card, type Rank, type Suit } from "@/lib/cards";
 import { emptyVault } from "@/lib/vault";

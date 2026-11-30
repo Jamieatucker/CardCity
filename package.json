@@ -7,11 +7,14 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
+    "start": "vite",
+    "build": "tsc --noEmit && vite build && npm run verify:pwa",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --bypass-lock",
+    "serve:dist": "vite preview --host 127.0.0.1 --port 4173 --bypass-lock",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
+    "verify:pwa": "node scripts/verify-pwa.mjs",
     "desktop": "electron .",
     "pack:mac": "CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dir"
   },

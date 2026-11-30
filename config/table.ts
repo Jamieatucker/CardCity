@@ -20,5 +20,8 @@ export const BLACKJACK_DENOMS = [10, 50, 100, 500] as const;
 export const STORAGE_KEY = "card-city-v1";
 /** Previous save name. Read once so an existing wallet is not dropped. */
 export const LEGACY_STORAGE_KEY = "local-leisure-v1";
+/** IndexedDB database that mirrors the vault when localStorage is tight or cleared. */
+export const IDB_NAME = "card-city";
+export const IDB_STORE = "vault";
 /** One hand or spin past this chip change gets the confetti result. */
 export const BIG_SWING = 500;

@@ -27,7 +27,6 @@ import {
   type RouletteBet,
 } from "@/games/roulette/engine";
 import {
-  advanceCpu,
   bonanzaDetail,
   dealBonanza,
   keepHand,
@@ -36,6 +35,7 @@ import {
   takeWidow,
   type BonanzaState,
 } from "@/games/bonanza/engine";
+import { advanceCpu } from "@/games/bonanza/michiganCpu";
 import type { RandomSource } from "@/lib/random";
 import { resultFromProfit, type HistoryEntry } from "@/lib/stats";
 import { emptyVault, type Vault } from "@/lib/vault";

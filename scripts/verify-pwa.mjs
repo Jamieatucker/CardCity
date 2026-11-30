@@ -1,0 +1,72 @@
+#!/usr/bin/env node
+/**
+ * Post-build guard for GitHub Pages subdirectory hosting (CardCityApp).
+ * Fails if the service worker, relative asset URLs, or manifest scope are missing.
+ */
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = join(root, "dist");
+const errors = [];
+
+function fail(message) {
+  errors.push(message);
+}
+
+function mustExist(relative) {
+  const path = join(dist, relative);
+  if (!existsSync(path)) fail(`Missing ${relative}`);
+  return path;
+}
+
+if (!existsSync(dist)) {
+  console.error("dist/ is missing. Run npm run build first.");
+  process.exit(1);
+}
+
+mustExist("sw.js");
+mustExist("manifest.json");
+mustExist("index.html");
+mustExist("icons/icon-192.svg");
+mustExist("icons/icon-512.svg");
+
+const indexHtml = readFileSync(join(dist, "index.html"), "utf8");
+if (!indexHtml.includes('href="./manifest.json"')) {
+  fail('index.html must link manifest with href="./manifest.json"');
+}
+if (!indexHtml.includes('register("./sw.js")') && !indexHtml.includes("register('./sw.js')")) {
+  fail('index.html must register("./sw.js")');
+}
+
+const absoluteAsset = indexHtml.match(/(?:src|href)=["']\/(?!\.)[^"']+/g);
+if (absoluteAsset) {
+  fail(`index.html has root-absolute asset URLs (break on GitHub Pages subdirs): ${absoluteAsset.join(", ")}`);
+}
+
+const relativeAssets = [...indexHtml.matchAll(/(?:src|href)=["'](\.\/assets\/[^"']+)["']/g)].map((m) => m[1]);
+if (relativeAssets.length < 1) {
+  fail("index.html must reference bundled assets with ./assets/… relative paths");
+}
+
+const manifest = JSON.parse(readFileSync(join(dist, "manifest.json"), "utf8"));
+if (manifest.start_url !== "./") fail(`manifest start_url must be "./" (got ${JSON.stringify(manifest.start_url)})`);
+if (manifest.scope !== "./") fail(`manifest scope must be "./" (got ${JSON.stringify(manifest.scope)})`);
+
+const sw = readFileSync(join(dist, "sw.js"), "utf8");
+if (!sw.includes("precache") && !sw.includes("workbox") && !sw.includes("Precache")) {
+  fail("sw.js does not look like a Workbox precache worker");
+}
+
+if (errors.length) {
+  console.error("PWA verify failed:");
+  for (const error of errors) console.error(` - ${error}`);
+  process.exit(1);
+}
+
+console.log("PWA verify passed:");
+console.log(" - dist/sw.js");
+console.log(" - relative ./assets URLs");
+console.log(' - manifest start_url/scope "./"');
+console.log(" - icons present");

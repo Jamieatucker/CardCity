@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { loadVault, saveVault, type Vault } from "@/lib/vault";
+import { loadVault, loadVaultAsync, persistVault, type Vault } from "@/lib/vault";
 
 interface VaultContextValue {
   vault: Vault;
@@ -14,13 +14,23 @@ export function VaultProvider({ children }: { children: React.ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    setVault(loadVault(window.localStorage));
-    setHydrated(true);
+    let cancelled = false;
+    void (async () => {
+      const loaded = await loadVaultAsync(window.localStorage);
+      if (cancelled) return;
+      setVault(loaded);
+      setHydrated(true);
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
-    saveVault(window.localStorage, vault);
+    void persistVault(window.localStorage, vault).catch(() => {
+      /* Persist errors surface next visit via a fresh wallet; keep the table playable. */
+    });
   }, [hydrated, vault]);
 
   const update = useCallback((change: (vault: Vault) => Vault) => {

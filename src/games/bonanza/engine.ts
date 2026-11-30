@@ -387,13 +387,13 @@ export function resolvePoker(state: BonanzaState): BonanzaState {
   });
 }
 
-function lowestOfSuit(hand: readonly Card[], suit: Suit): StandardCard | undefined {
+export function lowestOfSuit(hand: readonly Card[], suit: Suit): StandardCard | undefined {
   const cards = hand.filter((card): card is StandardCard => isStandardCard(card) && card.suit === suit);
   cards.sort((a, b) => rankValue(a.rank) - rankValue(b.rank));
   return cards[0];
 }
 
-function lowestAny(hand: readonly Card[]): StandardCard | undefined {
+export function lowestAny(hand: readonly Card[]): StandardCard | undefined {
   const cards = hand.filter(isStandardCard);
   cards.sort((a, b) => rankValue(a.rank) - rankValue(b.rank) || SUIT_RANK[a.suit] - SUIT_RANK[b.suit]);
   return cards[0];
@@ -444,7 +444,7 @@ function moneyPayout(state: BonanzaState, card: StandardCard): BonanzaState {
   );
 }
 
-function finishIfEmpty(state: BonanzaState, seat: Seat): BonanzaState {
+export function finishIfEmpty(state: BonanzaState, seat: Seat): BonanzaState {
   if (state.hands[seat].length > 0) return state;
   const other = (seat === 0 ? 1 : 0) as Seat;
   const leftover = state.hands[other].length * state.ante;
@@ -488,12 +488,19 @@ export function canStartNewMichiganRun(state: BonanzaState, seat: Seat = 0): boo
   return Boolean(lowestStarter(state, seat));
 }
 
-function lowestStarter(state: BonanzaState, seat: Seat): StandardCard | undefined {
+export function lowestStarter(state: BonanzaState, seat: Seat): StandardCard | undefined {
   if (!state.lead) return lowestAny(state.hands[seat]);
   const opposites = oppositeColorSuits(state.lead.suit);
+  const candidates: StandardCard[] = [];
   for (const suit of opposites) {
     const card = lowestOfSuit(state.hands[seat], suit);
-    if (card) return card;
+    if (card) candidates.push(card);
+  }
+  if (candidates.length > 0) {
+    candidates.sort(
+      (left, right) => rankValue(left.rank) - rankValue(right.rank) || SUIT_RANK[left.suit] - SUIT_RANK[right.suit],
+    );
+    return candidates[0];
   }
   return lowestAny(state.hands[seat]);
 }
@@ -569,35 +576,11 @@ export function playMichiganCard(state: BonanzaState, card: Card): BonanzaState 
 
 /** After a stop with no continue card, begin a fresh lead. */
 export function startNewMichiganRun(state: BonanzaState, card: Card): BonanzaState {
-  if (!canStartNewMichiganRun(state)) throw new Error("A new Michigan run is not available.");
+  const seat = state.turn ?? 0;
+  if (!canStartNewMichiganRun(state, seat)) throw new Error("A new Michigan run is not available.");
   return playMichiganCard(state, card);
 }
 
-export function cpuMichigan(state: BonanzaState): BonanzaState {
-  if (state.phase !== "michigan" || state.turn !== 1) return state;
-  const continues = legalMichiganPlays(state, 1);
-  if (continues.length > 0) return playMichiganCard(state, continues[0]);
-  if (canStartNewMichiganRun(state, 1)) {
-    const starter = lowestStarter(state, 1);
-    if (!starter) throw new Error("House has no Michigan lead.");
-    return startNewMichiganRun(state, starter);
-  }
-  // No continue and cannot start — pass lead attempt with forced lowest any after clearing stop marker.
-  const starter = lowestAny(state.hands[1]);
-  if (!starter) {
-    return finishIfEmpty(state, 1);
-  }
-  return playMichiganCard({ ...state, lead: null }, starter);
-}
-
-export function advanceCpu(state: BonanzaState, source: RandomSource): BonanzaState {
-  let next = state;
-  if (next.phase === "widow" && next.dealer === 1) next = cpuWidow(next, source);
-  while (next.phase === "michigan" && next.turn === 1 && !next.paid) {
-    next = cpuMichigan(next);
-  }
-  return next;
-}
 
 export function bonanzaDetail(state: BonanzaState): string {
   if (state.profit > 0) return "Bonanza win";
