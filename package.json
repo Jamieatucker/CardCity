@@ -15,6 +15,7 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "verify:pwa": "node scripts/verify-pwa.mjs",
+    "pages:sync": "rm -rf docs/assets docs/icons && rm -f docs/index.html docs/manifest.json docs/sw.js docs/workbox-*.js docs/.nojekyll && cp -R dist/. docs/ && touch docs/.nojekyll",
     "desktop": "electron .",
     "pack:mac": "CSC_IDENTITY_AUTO_DISCOVERY=false electron-builder --mac dir"
   },
