@@ -229,7 +229,7 @@ p { line-height: 1.5; }
   background: #fffaf3;
   color: #1b1220;
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto 1fr;
   padding: 6px;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.25);
   transform-origin: center top;
@@ -262,7 +262,6 @@ p { line-height: 1.5; }
 }
 .playing-card.red { color: #d0123c; }
 .playing-card strong { justify-self: center; align-self: center; font-size: 1.8rem; }
-.playing-card .flip { transform: rotate(180deg); justify-self: end; }
 .playing-card.back {
   background:
     repeating-linear-gradient(45deg, #ff2bd6, #ff2bd6 6px, #2de2e6 6px, #2de2e6 12px);

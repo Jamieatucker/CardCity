@@ -33,7 +33,6 @@ export function PlayingCard({
       <div className={className} role="img" aria-label="Joker">
         <span>Jok</span>
         <strong>★</strong>
-        <span className="flip">Jok</span>
       </div>
     );
     if (!onSelect) return body;
@@ -52,10 +51,6 @@ export function PlayingCard({
         {symbol}
       </span>
       <strong>{symbol}</strong>
-      <span className="flip">
-        {card.rank}
-        {symbol}
-      </span>
     </div>
   );
   if (!onSelect) return body;

@@ -64,7 +64,7 @@ export function BonanzaTable() {
     <section className="game game-compact">
       <header className="game-head game-head-compact">
         <div>
-          <p className="eyebrow">Board game</p>
+          <p className="eyebrow">Table Four</p>
           <h1>Bonanza</h1>
         </div>
         <p className="compact-copy">
